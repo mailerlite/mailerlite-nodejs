@@ -8,6 +8,6 @@
     "sourceMap": false,
     "moduleResolution": "Bundler"
   },
-  "files": ["./src/modules/emails/emails.request.test.ts"],
+  "files": ["./src/modules/emails/emails.request.test.ts", "./src/modules/campaigns/campaigns.deliverability.request.test.ts"],
   "include": ["src/ecommerce-modules/**/*.ts"]
 }

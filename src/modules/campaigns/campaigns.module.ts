@@ -1,10 +1,11 @@
-import { validateId } from '../../utils/helpers.js';
+import { pathSegment, validateId } from '../../utils/helpers.js';
 import request from '../../utils/fetch.js'
 
 import type { Config }  from '../../utils/types.js'
 import { AxiosResponse } from "axios";
 import type { CampaignsInterface, GetCampaignsParams, ListCampaignsResponse, SingleCampaignResponse, CreateUpdateCampaignParams, CreateCampaignParams, ScheduleCampaignParams } from './campaigns.types.js';
 import type { CampaignEcommerceReportParams, CampaignEcommerceOrdersParams, CampaignEcommerceStatsResponse, CampaignEcommerceOrdersResponse } from './campaigns.types.js';
+import type { DeliverabilityCheckResponse } from './campaigns.types.js';
 
 export default class Campaign implements CampaignsInterface {
     private config: Config;
@@ -159,6 +160,35 @@ export default class Campaign implements CampaignsInterface {
         return request(`/api/campaigns/${campaign_id}/reports/ecommerce/orders`, {
             method: "GET",
             params: params
+        }, this.config);
+    }
+
+    /**
+     * @description Start a deliverability check on a draft campaign.
+     * Content checks finish in seconds; inbox placement takes a few minutes, so poll `getDeliverabilityCheck`.
+     * Returns the running check instead of starting another, and is limited to 10 starts per hour per account.
+     *
+     * @see https://developers.mailerlite.com/api/campaigns#start-a-deliverability-check
+     *
+     * @campaign_id {String} - Campaign ID
+     */
+    public startDeliverabilityCheck(campaign_id: string): Promise<AxiosResponse<DeliverabilityCheckResponse>> {
+        return request(`/api/campaigns/${pathSegment(campaign_id)}/deliverability-checks`, {
+            method: "POST"
+        }, this.config);
+    }
+
+    /**
+     * @description Get a campaign's deliverability check
+     *
+     * @see https://developers.mailerlite.com/api/campaigns#get-a-deliverability-check
+     *
+     * @campaign_id {String} - Campaign ID
+     * @check_id {String} - Deliverability check ID
+     */
+    public getDeliverabilityCheck(campaign_id: string, check_id: string): Promise<AxiosResponse<DeliverabilityCheckResponse>> {
+        return request(`/api/campaigns/${pathSegment(campaign_id)}/deliverability-checks/${pathSegment(check_id)}`, {
+            method: "GET"
         }, this.config);
     }
 };

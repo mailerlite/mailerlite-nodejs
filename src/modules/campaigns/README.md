@@ -177,6 +177,38 @@ mailerlite.campaigns.cancel("CAMPAIGN_ID")
   });
 ```
 
+### Start a deliverability check
+[Official Documentation](https://developers.mailerlite.com/api/campaigns#start-a-deliverability-check)
+
+Checks a draft campaign's content and inbox placement before you send it. Content checks finish in seconds, but inbox placement takes a few minutes, so poll the check until `status` is `complete` or `failed`. Starting a check while one is running, or before the email has changed, returns the existing check. You can start 10 checks per hour per account.
+
+---
+```javascript
+mailerlite.campaigns.startDeliverabilityCheck("CAMPAIGN_ID")
+  .then(response => {
+    console.log(response.data.data.id);
+  })
+  .catch(error => {
+    if (error.response) console.log(error.response.data);
+  });
+```
+
+### Get a deliverability check
+[Official Documentation](https://developers.mailerlite.com/api/campaigns#get-a-deliverability-check)
+
+`score` is null until the check is complete. `is_outdated` turns true once the email changes, so start a new check after editing.
+
+---
+```javascript
+mailerlite.campaigns.getDeliverabilityCheck("CAMPAIGN_ID", "CHECK_ID")
+  .then(response => {
+    console.log(response.data);
+  })
+  .catch(error => {
+    if (error.response) console.log(error.response.data);
+  });
+```
+
 ### Delete a campaign
 [Official Documentation](https://developers.mailerlite.com/docs/campaigns.html#delete-a-campaign)
 
