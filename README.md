@@ -145,6 +145,8 @@ const mailerlite = new MailerLite({
     * [Update campaign](src/modules/campaigns/README.md#update-campaign)
     * [Schedule a campaign](src/modules/campaigns/README.md#schedule-a-campaign)
     * [Cancel a ready campaign](src/modules/campaigns/README.md#cancel-a-ready-campaign)
+    * [Start a deliverability check](src/modules/campaigns/README.md#start-a-deliverability-check)
+    * [Get a deliverability check](src/modules/campaigns/README.md#get-a-deliverability-check)
     * [Delete a campaign](src/modules/campaigns/README.md#delete-a-campaign)
     * [Get campaign e-commerce stats](src/modules/campaigns/README.md#get-campaign-e-commerce-stats)
     * [Get campaign e-commerce orders](src/modules/campaigns/README.md#get-campaign-e-commerce-orders)

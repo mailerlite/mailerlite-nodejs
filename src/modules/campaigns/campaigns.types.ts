@@ -12,6 +12,8 @@ export interface CampaignsInterface {
     delete:         (campaign_id: string)                                       => Promise<AxiosResponse<null>>;
     getEcommerceStats:  (campaign_id: string, params: CampaignEcommerceReportParams)  => Promise<AxiosResponse<CampaignEcommerceStatsResponse>>;
     getEcommerceOrders: (campaign_id: string, params: CampaignEcommerceOrdersParams)  => Promise<AxiosResponse<CampaignEcommerceOrdersResponse>>;
+    startDeliverabilityCheck:   (campaign_id: string)                    => Promise<AxiosResponse<DeliverabilityCheckResponse>>;
+    getDeliverabilityCheck:     (campaign_id: string, check_id: string)  => Promise<AxiosResponse<DeliverabilityCheckResponse>>;
 }
 
 export interface GetCampaignsParams {
@@ -247,4 +249,82 @@ export interface CampaignEcommerceOrdersResponse {
     data:   Array<EcommerceReportOrderObject>;
     links:  Links;
     meta:   Meta;
+}
+
+export type DeliverabilityCheckStatus = "pending" | "in_progress" | "complete" | "failed";
+
+export type DeliverabilityCheckType =
+    | "spam_phrases"
+    | "links_images"
+    | "html_quality"
+    | "spam_assassin"
+    | "spf"
+    | "dkim"
+    | "dmarc"
+    | "blacklist";
+
+export type DeliverabilityCheckFinding =
+    | { type: "spam_phrase"; phrase: string; location: "subject" | "body" }
+    | { type: "image_missing_alt" | "image_filename_profanity" | "broken_image"; src: string }
+    | { type: "empty_link"; text: string }
+    | { type: "invalid_link" | "url_shortener"; url: string }
+    | { type: "broken_link"; url: string; status: number | null }
+    | { type: "image_only" }
+    | { type: "deprecated_tag"; tag: string; alternatives: Array<string> }
+    | { type: "malicious_code" }
+    | { type: "html_error"; message: string; line: number }
+    | { type: "invalid_color"; value: string }
+    | { type: "spam_filter_rule"; rule: string; description: string; score: number }
+    | { type: "not_authenticated"; domain: string | null; error: string | null }
+    | { type: "no_dmarc_policy"; domain: string | null; policy: string | null }
+    | { type: "blacklisted"; list: string };
+
+export interface DeliverabilityCheckResult {
+    type:       DeliverabilityCheckType;
+    category:   "content" | "auth";
+    status:     "pending" | "running" | "complete" | "failed";
+    conclusion: "success" | "warning" | "error" | null;
+    findings:   Array<DeliverabilityCheckFinding>;
+}
+
+export interface DeliverabilityPlacementPercentages {
+    inbox:          number;
+    spam:           number;
+    not_checked:    number;
+}
+
+export interface DeliverabilityPlacementProvider {
+    provider:       string;
+    status:         "pending" | "checked" | "not_checked";
+    audience_share: number;
+    percentages:    DeliverabilityPlacementPercentages;
+}
+
+export interface DeliverabilityPlacement {
+    status:                     "pending" | "complete" | "failed";
+    completed_at:               string | null;
+    weighted:                   boolean;
+    percentages:                DeliverabilityPlacementPercentages;
+    untested_audience_share:    number | null;
+    providers:                  Array<DeliverabilityPlacementProvider>;
+    spam_warnings:              Array<{ provider: string; audience_share: number }>;
+}
+
+export interface DeliverabilityCheck {
+    id:                 string;
+    campaign_id:        string;
+    status:             DeliverabilityCheckStatus;
+    checked_at:         string;
+    completed_at:       string | null;
+    /** True once the email has changed since this check ran. */
+    is_outdated:        boolean;
+    has_sending_domain: boolean;
+    /** Null until the check is complete. */
+    score:              number | null;
+    checks:             Array<DeliverabilityCheckResult>;
+    placement:          DeliverabilityPlacement;
+}
+
+export interface DeliverabilityCheckResponse {
+    data: DeliverabilityCheck;
 }
